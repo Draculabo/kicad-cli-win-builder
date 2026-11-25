@@ -22,7 +22,7 @@ function Get-PinnedCheckout($Remote, [string] $Destination) {
     $PSNativeCommandUseErrorActionPreference = $true
     if (!$checkedOut) {
         git -C $Destination fetch --no-tags --depth=1 $Remote.url $Remote.commit
-        git -C $Destination checkout --quiet --detach FETCH_HEAD
+        git -C $Destination -c core.longpaths=true checkout --quiet --detach FETCH_HEAD
         $checkedOut = git -C $Destination rev-parse HEAD
     }
 
