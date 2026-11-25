@@ -11,7 +11,7 @@ $lock = Get-Content -LiteralPath (Join-Path $repo 'sources.lock.json') -Raw | Co
 $work = [IO.Path]::GetFullPath($WorkRoot)
 $zip = [IO.Path]::GetFullPath($OutputZip)
 
-function Get-PinnedCheckout($Remote, [string] $Destination, [string] $Ref) {
+function Get-PinnedCheckout($Remote, [string] $Destination) {
     if (!(Test-Path -LiteralPath (Join-Path $Destination '.git'))) {
         git init -q $Destination
     }
@@ -21,7 +21,7 @@ function Get-PinnedCheckout($Remote, [string] $Destination, [string] $Ref) {
     $checkedOut = git -C $Destination rev-parse --verify --quiet HEAD
     $PSNativeCommandUseErrorActionPreference = $true
     if (!$checkedOut) {
-        git -C $Destination fetch --no-tags --depth=1 $Remote.url $Ref
+        git -C $Destination fetch --no-tags --depth=1 $Remote.url $Remote.commit
         git -C $Destination checkout --quiet --detach FETCH_HEAD
         $checkedOut = git -C $Destination rev-parse HEAD
     }
@@ -82,27 +82,11 @@ $swig = Join-Path (Get-PinnedTool $lock.swig) 'swig.exe'
 $source = Join-Path $work 'kicad'
 $vcpkg = Join-Path $work 'vcpkg'
 $build = Join-Path $work 'build'
-$patch = Join-Path $repo 'patches' '0001-specctra-routing-cli.patch'
-Get-PinnedCheckout $lock.kicad $source $lock.kicad.ref
-Get-PinnedCheckout $lock.vcpkg $vcpkg $lock.vcpkg.commit
-
-# Reuse a checkout only if it is clean or already contains exactly the routing patch.
-$changes = git -C $source status --porcelain
-if (!$changes) {
-    git -C $source apply --index --whitespace=error $patch
-} else {
-    git -C $source apply --reverse --check --index $patch
-    $unstaged = $changes | Where-Object { $_[1] -ne ' ' }
-    $patchFiles = git apply --numstat $patch | ForEach-Object { ($_ -split "\t", 3)[2] }
-    $patchHashes = Select-String -LiteralPath $patch -Pattern '^index [0-9a-f]{40}\.\.([0-9a-f]{40})' |
-        ForEach-Object { $_.Matches[0].Groups[1].Value }
-    $index = git -C $source diff --cached --raw --no-abbrev --no-renames
-    $indexFiles = $index | ForEach-Object { ($_ -split "\t", 2)[1] }
-    $indexHashes = $index | ForEach-Object { ($_ -split ' ', 5)[3] }
-    if ($unstaged -or (Compare-Object $patchFiles $indexFiles) -or (Compare-Object $patchHashes $indexHashes)) {
-        throw 'Unexpected changes in the KiCad checkout. Use a fresh work directory.'
-    }
+Get-PinnedCheckout $lock.kicad $source
+if (git -C $source status --porcelain) {
+    throw 'Unexpected changes in the KiCad checkout. Use a fresh work directory.'
 }
+Get-PinnedCheckout $lock.vcpkg $vcpkg
 
 Push-Location $vcpkg
 try {
@@ -149,7 +133,7 @@ Get-ChildItem -LiteralPath (Join-Path $installed 'share') -Directory | ForEach-O
 $builderCommit = git -C $repo rev-parse HEAD
 @(
     "KiCad source: $($lock.kicad.url) @ $($lock.kicad.commit)"
-    "Build scripts and source patch: https://github.com/Draculabo/kicad-cli-win-builder/tree/$builderCommit"
+    "Build scripts: https://github.com/Draculabo/kicad-cli-win-builder/tree/$builderCommit"
     "vcpkg: $($lock.vcpkg.url) @ $($lock.vcpkg.commit)"
     "Triplet: $triplet"
 ) | Set-Content -LiteralPath (Join-Path $stage 'BUILD-INFO.txt') -Encoding utf8

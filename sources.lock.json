@@ -1,8 +1,7 @@
 {
   "kicad": {
-    "url": "https://gitlab.com/kicad-hq/kicad.git",
-    "ref": "refs/tags/10.0.8",
-    "commit": "b1fb27adf793e6cb8da3db3d811f74762157dc61"
+    "url": "https://gitlab.com/Draculabo/kicad.git",
+    "commit": "27307d3e63a6d9479353583fdf76fd3b2084ada8"
   },
   "vcpkg": {
     "url": "https://github.com/microsoft/vcpkg.git",

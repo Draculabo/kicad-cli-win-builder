@@ -1,6 +1,6 @@
 # KiCad Windows 布线 CLI
 
-这个仓库把华秋 KiCad 10.0.8 和本仓库的 Specctra 补丁编译成适合 DSH 随包分发的 Windows x64 ZIP。解压后直接调用 `bin\kicad-cli.exe`，无需安装 KiCad 或 Python。请保留 `bin` 下的 PCB 模块和 DLL。
+这个仓库从 `Draculabo/kicad` 的 `codex/routing-cli-10.0.8` 分支构建 Windows x64 布线 CLI。源码基于华秋 KiCad 10.0.8，包含 Specctra DSN 导出和 SES 回导命令。DSH 随包分发 ZIP，解压后直接调用 `bin\kicad-cli.exe`，无需安装 KiCad 或 Python。请保留 `bin` 下的 PCB 模块和 DLL。CI 检出 `sources.lock.json` 固定的源码提交。
 
 ```powershell
 .\bin\kicad-cli.exe pcb export specctra --protect-existing -o board.dsn board.kicad_pcb
@@ -24,4 +24,4 @@
 ./scripts/test-package.ps1 -ZipPath ./dist/kicad-routing-cli-10.0.8-win-x64.zip
 ```
 
-源码和编译产物默认写入 `.work`，vcpkg 二进制缓存写入 `.cache/vcpkg`。从不同的基准或补丁重建时，可用 `-WorkRoot` 指定新的工作目录。
+源码和编译产物默认写入 `.work`，vcpkg 二进制缓存写入 `.cache/vcpkg`。切换锁定的源码提交后，可用 `-WorkRoot` 指定新的工作目录。
