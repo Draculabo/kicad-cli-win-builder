@@ -67,7 +67,6 @@ if (!$vs) {
 Import-Module (Join-Path $vs 'Common7' 'Tools' 'Microsoft.VisualStudio.DevShell.dll')
 Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
 $ninja = (Get-Command ninja.exe -ErrorAction Stop).Source
-$dumpbin = (Get-Command dumpbin.exe -ErrorAction Stop).Source
 $redist = Join-Path $env:VCToolsRedistDir 'x64' 'Microsoft.VC143.CRT'
 if (!(Test-Path -LiteralPath $redist -PathType Container)) {
     throw "Visual C++ x64 redistributables were not found in $redist."
@@ -112,11 +111,7 @@ $cmakeArgs = @(
 
 $stage = Join-Path $work "stage-$([guid]::NewGuid())"
 $installed = Join-Path $build 'vcpkg_installed' $triplet
-$stageArgs = @(
-    "-DBUILD_ROOT=$build", "-DVCPKG_BIN=$installed/bin", "-DREDIST_DIR=$redist",
-    "-DDUMPBIN=$dumpbin", "-DSTAGE_DIR=$stage", '-P', (Join-Path $PSScriptRoot 'stage-runtime.cmake')
-)
-& $cmake @stageArgs
+& (Join-Path $PSScriptRoot 'stage-runtime.ps1') -BuildRoot $build -VcpkgRoot $installed -RedistDir $redist -Stage $stage
 
 $licenses = Join-Path $stage 'licenses'
 New-Item -ItemType Directory -Path $licenses | Out-Null

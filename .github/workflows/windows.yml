@@ -29,6 +29,7 @@ jobs:
           key: windows-x64-release-${{ hashFiles('sources.lock.json', 'triplets/*.cmake') }}-${{ github.run_id }}
           restore-keys: |
             windows-x64-release-${{ hashFiles('sources.lock.json', 'triplets/*.cmake') }}-
+            windows-x64-release-
 
       - name: Build and package
         shell: pwsh

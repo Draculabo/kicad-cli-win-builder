@@ -1,6 +1,6 @@
 # KiCad Windows 布线 CLI
 
-这个仓库从 `Draculabo/kicad` 的 `codex/routing-cli-10.0.8` 分支构建 Windows x64 布线 CLI。源码基于华秋 KiCad 10.0.8，包含 Specctra DSN 导出和 SES 回导命令。DSH 随包分发 ZIP，解压后直接调用 `bin\kicad-cli.exe`，无需安装 KiCad 或 Python。请保留 `bin` 下的 PCB 模块和 DLL。CI 检出 `sources.lock.json` 固定的源码提交。
+这个仓库从 `Draculabo/kicad` 的 `codex/routing-cli-10.0.8` 分支构建 Windows x64 布线 CLI。源码基于华秋 KiCad 10.0.8，包含 Specctra DSN 导出和 SES 回导命令。DSH 随包分发 ZIP，解压后直接调用 `bin\kicad-cli.exe`，无需安装 KiCad 或 Python。请保留 `bin` 下的 PCB 模块、DLL 和随包的 Python 运行时。CI 检出 `sources.lock.json` 固定的源码提交。
 
 ```powershell
 .\bin\kicad-cli.exe pcb export specctra --protect-existing -o board.dsn board.kicad_pcb
