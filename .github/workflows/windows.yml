@@ -1,4 +1,4 @@
-name: Windows routing CLI
+name: Build KiCad CLI for Windows
 
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  ZIP_NAME: kicad-routing-cli-10.0.8-win-x64.zip
+  ZIP_NAME: kicad-cli-10.0.8-win-x64.zip
 
 jobs:
   build:
