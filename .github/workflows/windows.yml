@@ -21,8 +21,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Cache vcpkg release builds
-        uses: actions/cache@v5
+      - name: Restore vcpkg release builds
+        id: vcpkg-cache
+        uses: actions/cache/restore@v5
         with:
           path: .cache/vcpkg
           key: windows-x64-release-${{ hashFiles('sources.lock.json', 'triplets/*.cmake') }}-${{ github.run_id }}
@@ -34,6 +35,13 @@ jobs:
         run: |
           Get-PSDrive -Name C,D -ErrorAction SilentlyContinue
           ./scripts/build.ps1 -OutputZip "dist/$env:ZIP_NAME"
+
+      - name: Save vcpkg release builds
+        if: ${{ !cancelled() && steps.vcpkg-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v5
+        with:
+          path: .cache/vcpkg
+          key: ${{ steps.vcpkg-cache.outputs.cache-primary-key }}
 
       - name: Pass ZIP to verification
         uses: actions/upload-artifact@v7

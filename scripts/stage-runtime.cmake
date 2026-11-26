@@ -14,21 +14,26 @@ foreach(redist IN LISTS redist_dlls)
     list(APPEND system_crt "$ENV{SystemRoot}/System32/${name}")
 endforeach()
 
+set(project_dll_dirs
+    kicad pcbnew common common/gal 3d-viewer/3d_cache/sg
+    api auth copilot/assistant hq/runtime hq/sdk/cpp
+)
+list(TRANSFORM project_dll_dirs PREPEND "${BUILD_ROOT}/")
+
 file(GET_RUNTIME_DEPENDENCIES
     EXECUTABLES "${cli}"
     MODULES "${pcbmodule}"
-    DIRECTORIES "${BUILD_ROOT}/kicad" "${BUILD_ROOT}/pcbnew"
-        "${BUILD_ROOT}/common" "${BUILD_ROOT}/3d-viewer/3d_cache/sg"
-        "${VCPKG_BIN}" "${REDIST_DIR}"
+    DIRECTORIES ${project_dll_dirs} "${VCPKG_BIN}" "${REDIST_DIR}"
     RESOLVED_DEPENDENCIES_VAR dependencies
     UNRESOLVED_DEPENDENCIES_VAR missing
     CONFLICTING_DEPENDENCIES_PREFIX conflicts
     PRE_EXCLUDE_REGEXES "^(api|ext)-ms-"
     POST_INCLUDE_FILES ${system_crt}
+    # CMake can prepend an OS directory written with Windows separators.
     POST_EXCLUDE_REGEXES
-        "/[Ss][Yy][Ss][Tt][Ee][Mm]32/"
-        "/[Ss][Yy][Ss][Ww][Oo][Ww]64/"
-        "/[Ww][Ii][Nn][Dd][Oo][Ww][Ss]/[^/]+[.][Dd][Ll][Ll]$"
+        [=[[/\\][Ss][Yy][Ss][Tt][Ee][Mm]32[/\\]]=]
+        [=[[/\\][Ss][Yy][Ss][Ww][Oo][Ww]64[/\\]]=]
+        [=[[/\\][Ww][Ii][Nn][Dd][Oo][Ww][Ss][/\\][^/\\]+[.][Dd][Ll][Ll]$]=]
 )
 
 if(missing)
