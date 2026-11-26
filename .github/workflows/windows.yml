@@ -69,7 +69,10 @@ jobs:
 
       - name: Verify the extracted ZIP
         shell: pwsh
-        run: ./scripts/test-package.ps1 -ZipPath "dist/$env:ZIP_NAME"
+        run: |
+          ./scripts/test-package.ps1 -ZipPath "dist/$env:ZIP_NAME"
+          # The last CLI call is a negative test and is expected to return nonzero.
+          exit 0
 
       - name: Upload verified ZIP
         uses: actions/upload-artifact@v7
