@@ -113,6 +113,10 @@ $stage = Join-Path $work "stage-$([guid]::NewGuid())"
 $installed = Join-Path $build 'vcpkg_installed' $triplet
 & (Join-Path $PSScriptRoot 'stage-runtime.ps1') -BuildRoot $build -VcpkgRoot $installed -RedistDir $redist -Stage $stage
 
+# Match the KiCad CMake install layout for the API schema.
+$data = New-Item -ItemType Directory -Path (Join-Path $stage 'share' 'kicad')
+Copy-Item -LiteralPath (Join-Path $source 'api' 'schemas') -Destination $data.FullName -Recurse
+
 $licenses = Join-Path $stage 'licenses'
 New-Item -ItemType Directory -Path $licenses | Out-Null
 Get-ChildItem -LiteralPath $source -File -Filter 'LICENSE*' |

@@ -24,15 +24,23 @@ $environment = @{
     PATH = "$env:SystemRoot\System32;$env:SystemRoot"
     KICAD_CONFIG_HOME = (Join-Path $work 'config')
     KICAD_RUN_FROM_BUILD_DIR = $null
+    KICAD_STOCK_DATA_HOME = $null
 }
 $previous = @{}
-foreach ($name in $environment.Keys) {
-    $previous[$name] = [Environment]::GetEnvironmentVariable($name)
-    [Environment]::SetEnvironmentVariable($name, $environment[$name])
-}
 
 Push-Location $inputDir
 try {
+    foreach ($name in $environment.Keys) {
+        $variable = "Env:$name"
+        $previous[$name] = (Get-Item -LiteralPath $variable -ErrorAction SilentlyContinue).Value
+        if ($null -eq $environment[$name]) {
+            # KiCad selects the build layout when the variable exists, even if empty.
+            Remove-Item -LiteralPath $variable -ErrorAction SilentlyContinue
+        } else {
+            Set-Item -LiteralPath $variable -Value $environment[$name]
+        }
+    }
+
     $log = & $cli pcb export specctra --protect-existing -o $dsn $board 2>&1
     if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $dsn -PathType Leaf)) {
         throw "PCB to DSN failed: $log"
@@ -72,7 +80,12 @@ try {
 } finally {
     Pop-Location
     foreach ($name in $previous.Keys) {
-        [Environment]::SetEnvironmentVariable($name, $previous[$name])
+        $variable = "Env:$name"
+        if ($null -eq $previous[$name]) {
+            Remove-Item -LiteralPath $variable -ErrorAction SilentlyContinue
+        } else {
+            Set-Item -LiteralPath $variable -Value $previous[$name]
+        }
     }
 }
 
